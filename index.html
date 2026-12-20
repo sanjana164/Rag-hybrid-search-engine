@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy Desk</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --surface: #ffffff; --ink: #1d2230; --muted: #6a7080;
+    --line: #dedcd3; --accent: #3a3f9e; --mark: #ffe9a6; --mark-ink: #4a3b00;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161d; --surface: #1c1f29; --ink: #eceef4; --muted: #9aa0b2;
+      --line: #2e3242; --accent: #9aa4ff; --mark: #5a4a10; --mark-ink: #ffe9a6;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+  main { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 56px 20px 140px; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); margin: 0 0 28px; max-width: 56ch; line-height: 1.5; }
+  .examples { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .examples li { border-bottom: 1px solid var(--line); }
+  .examples button {
+    all: unset; display: block; width: 100%; padding: 14px 2px; cursor: pointer;
+    font-family: var(--serif); font-size: 1.05rem;
+  }
+  .examples button:hover { color: var(--accent); }
+  .turn { margin-bottom: 40px; }
+  .ask { font-weight: 600; font-size: 1.05rem; margin: 0 0 14px; }
+  .reply {
+    border-left: 3px solid var(--accent); padding: 2px 0 2px 18px;
+    font-family: var(--serif); font-size: 1.1rem; line-height: 1.65;
+  }
+  .reply p { margin: 0 0 10px; max-width: 62ch; }
+  .reply.unknown { border-left-color: var(--line); color: var(--muted); }
+  .reply.error { border-left-color: #c0392b; font-family: var(--sans); font-size: 0.95rem; }
+  .reply.loading { color: var(--muted); font-family: var(--sans); font-size: 0.95rem; }
+  .hint { font-family: var(--sans); font-size: 0.88rem; color: var(--muted); }
+  .cite {
+    all: unset; cursor: pointer; font-family: var(--sans); font-size: 0.78rem; font-weight: 600;
+    background: var(--mark); color: var(--mark-ink); padding: 1px 6px; border-radius: 3px;
+    margin: 0 2px; vertical-align: 1px;
+  }
+  .cite:hover { outline: 2px solid var(--accent); }
+  details { margin: 14px 0 0 21px; font-family: var(--sans); }
+  summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; width: fit-content; }
+  summary:hover { color: var(--ink); }
+  .src { margin: 12px 0 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+  .src.flash { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .src-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 0.85rem; font-weight: 600; }
+  .match { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 400; white-space: nowrap; }
+  .bar { width: 70px; height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .src p { margin: 8px 0 0; font-size: 0.85rem; line-height: 1.5; color: var(--muted); white-space: pre-wrap; }
+  form {
+    position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 20px 22px;
+    background: linear-gradient(to top, var(--bg) 70%, transparent);
+  }
+  .bar-in {
+    max-width: 720px; margin: 0 auto; display: flex; gap: 10px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px;
+  }
+  .bar-in:focus-within { border-color: var(--accent); }
+  input[type=text] { flex: 1; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; padding: 8px 10px; outline: none; }
+  #send { border: 0; border-radius: 7px; background: var(--accent); color: var(--bg); font: inherit; font-weight: 600; padding: 8px 18px; cursor: pointer; }
+  #send:disabled { opacity: 0.5; cursor: wait; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) { .src { transition: box-shadow .2s, border-color .2s; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <section id="intro">
+    <h1>Policy Desk</h1>
+    <p class="lede">Ask a question about the company documents. Every answer comes only from the files you ingested, with the passages it used.</p>
+    <ul class="examples" id="examples"></ul>
+  </section>
+  <div id="thread"></div>
+</main>
+
+<form id="form" autocomplete="off">
+  <div class="bar-in">
+    <input type="text" id="q" placeholder="Ask about leave, laptops, expenses..." aria-label="Your question" required>
+    <button type="submit" id="send">Ask</button>
+  </div>
+</form>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const thread = $("#thread"), input = $("#q"), send = $("#send");
+const examples = [
+  "How many days of annual leave do employees get?",
+  "What should I do if my laptop is stolen?",
+  "Can I carry over leftover vacation days?",
+  "What is policy IT-204?"
+];
+
+examples.forEach((text) => {
+  const li = document.createElement("li");
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = text;
+  b.onclick = () => ask(text);
+  li.appendChild(b); $("#examples").appendChild(li);
+});
+
+$("#form").addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+async function ask(question) {
+  question = question.trim();
+  if (!question) return;
+  $("#intro").hidden = true;
+  input.value = ""; send.disabled = true;
+
+  const turn = el("div", "turn");
+  turn.appendChild(el("p", "ask", question));
+  const reply = el("div", "reply loading", "Searching the documents...");
+  turn.appendChild(reply);
+  thread.appendChild(turn);
+  turn.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  try {
+    const res = await fetch("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed");
+    render(turn, reply, data);
+  } catch (err) {
+    reply.className = "reply error";
+    reply.textContent = "Could not get an answer. " + err.message + " Check that the server is running and try again.";
+  } finally {
+    send.disabled = false; input.focus();
+  }
+}
+
+function render(turn, reply, data) {
+  const answer = (data.answer || "").replace(/\*\*/g, "");
+  const unknown = answer.toLowerCase().startsWith("i don't know");
+  reply.className = "reply" + (unknown ? " unknown" : "");
+  reply.textContent = "";
+
+  const idMap = {};
+  const details = el("details");
+  const sources = data.sources || [];
+  sources.forEach((s) => {
+    const card = el("div", "src");
+    const head = el("div", "src-head");
+    head.appendChild(el("span", "", s.source + "  #" + s.id.split("-").pop()));
+    const pct = Math.max(0, Math.min(100, Math.round((1 - s.distance) * 100)));
+    const match = el("span", "match");
+    const bar = el("span", "bar"); const fill = el("i"); fill.style.width = pct + "%"; bar.appendChild(fill);
+    match.appendChild(bar); match.appendChild(document.createTextNode(pct + "% match"));
+    head.appendChild(match);
+    card.appendChild(head); card.appendChild(el("p", "", s.text.trim()));
+    idMap[s.id] = card; details.appendChild(card);
+  });
+
+  answer.split("\n").map((l) => l.replace(/^\s*[*-]\s+/, "").trim()).filter(Boolean).forEach((line) => {
+    const p = el("p");
+    line.split(/(\[[^\]\s]+-\d+\])/g).forEach((part) => {
+      const m = part.match(/^\[([^\]\s]+-\d+)\]$/);
+      if (m && idMap[m[1]]) {
+        const c = el("button", "cite", m[1].replace(/-(\d+)$/, " #$1"));
+        c.type = "button";
+        c.onclick = () => {
+          details.open = true;
+          idMap[m[1]].classList.add("flash");
+          idMap[m[1]].scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => idMap[m[1]].classList.remove("flash"), 1600);
+        };
+        p.appendChild(c);
+      } else if (part) p.appendChild(document.createTextNode(part));
+    });
+    reply.appendChild(p);
+  });
+
+  if (unknown) reply.appendChild(el("p", "hint", "Nothing in the documents answers this. Try rephrasing, or add the file to docs/ and run ingest.py again."));
+  if (sources.length) {
+    const sum = el("summary", "", "Passages used (" + sources.length + ")");
+    details.prepend(sum); turn.appendChild(details);
+  }
+  turn.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+</script>
+</body>
+</html>

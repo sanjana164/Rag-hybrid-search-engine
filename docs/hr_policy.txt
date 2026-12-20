@@ -1,0 +1,27 @@
+NOVAEDGE TECHNOLOGIES - HR POLICY HANDBOOK (SAMPLE DOCUMENT)
+Policy ID: HR-100 | Version 2.3 | Applies to all full-time employees
+
+1. WORKING HOURS
+The standard working week is Monday to Friday, 9:30 AM to 6:30 PM, including a one-hour lunch break. Employees must log their attendance in the HRMS portal every day. Late arrival of more than 30 minutes, three times in a month, is counted as one half-day leave.
+
+2. LEAVE POLICY (HR-110)
+Every employee receives 24 days of paid annual leave per calendar year. Leave is credited at 2 days per month. Up to 10 unused days can be carried forward to the next year; any extra days expire on December 31.
+Sick leave: 8 days per year. A medical certificate is required if sick leave exceeds 2 consecutive days.
+Casual leave: 6 days per year. It cannot be combined with annual leave for more than 5 continuous days.
+Maternity leave: 26 weeks of paid leave for eligible female employees. Paternity leave: 10 working days, to be taken within 3 months of the child's birth.
+Leave requests must be submitted in the HRMS portal at least 3 working days in advance, except in emergencies. The reporting manager approves or rejects the request within 2 working days.
+
+3. REMOTE WORK POLICY (HR-120)
+Employees may work from home up to 2 days per week with manager approval. Fully remote work is allowed only for roles listed as "Remote Eligible" in the job description. Employees working remotely must be available on Microsoft Teams during core hours, 11:00 AM to 4:00 PM. A monthly internet allowance of 1,000 rupees is paid to employees who work from home at least 8 days in a month.
+
+4. EXPENSE REIMBURSEMENT (HR-130)
+Business travel must be approved by the manager before booking. Daily meal allowance during travel is 800 rupees within India. Hotel stays are limited to 5,000 rupees per night in metro cities and 3,500 rupees per night elsewhere. Claims must be submitted within 30 days of the expense, with original receipts. Claims above 25,000 rupees need additional approval from the Finance Head. Late claims are rejected.
+
+5. PERFORMANCE REVIEWS (HR-140)
+Performance is reviewed twice a year, in June and December. Each review has a self-assessment, a manager rating on a scale of 1 to 5, and a feedback discussion. A rating of 4 or above makes the employee eligible for the annual bonus. Employees rated below 2 are placed on a 90-day performance improvement plan.
+
+6. CODE OF CONDUCT
+Harassment, discrimination, and bullying are not tolerated. Employees can report concerns confidentially to the Internal Complaints Committee at icc@novaedge.example. Confidential company information must not be shared outside the organization. Use of personal social media to discuss company matters is not allowed without approval.
+
+7. RESIGNATION AND NOTICE PERIOD (HR-150)
+The notice period is 60 days for all employees. Employees in their first 6 months have a 15-day notice period. Notice period buyout is possible with HR and manager approval, at the cost of the remaining days' salary. Final settlement is processed within 45 days of the last working day.
